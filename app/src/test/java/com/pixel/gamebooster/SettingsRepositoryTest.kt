@@ -26,6 +26,11 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun noGoogleServicesArePausedByDefault() {
+        assertTrue(repository.suspendedServices.value.isEmpty())
+    }
+
+    @Test
     fun setCompletedOnboardingUpdatesStateFlowAndPreferences() {
         repository.setCompletedOnboarding(true)
 

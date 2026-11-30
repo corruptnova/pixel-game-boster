@@ -76,16 +76,10 @@ class SettingsRepository(
         const val KEY_SUSPENDED_APPS = "suspended_user_packages"
         const val KEY_SUSPENDED_SERVICES = "suspended_system_services"
 
-        // Default system services to suspend
-        val DEFAULT_SERVICES = setOf(
-            "com.google.android.aicore",
-            "com.google.android.apps.turbo",
-            "com.google.android.settings.intelligence",
-            "com.google.android.apps.scone",
-            "com.google.android.apps.carrier.carrierwifi",
-            "com.google.android.projection.gearhead",
-            "com.google.android.as",
-        )
+        // Google system services paused while gaming unless the user picks them. None by default:
+        // pausing them made a Pixel lock and ask for PIN/biometrics as soon as Game Mode started.
+        // The selectable list lives in SYSTEM_SERVICES_DEFINITIONS (SystemServicesSheet).
+        val DEFAULT_SERVICES: Set<String> = emptySet()
 
         @Volatile
         private var INSTANCE: SettingsRepository? = null

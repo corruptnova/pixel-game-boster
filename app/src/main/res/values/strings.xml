@@ -197,7 +197,7 @@
 
     <!-- SystemServicesSheet (services_) -->
     <string name="services_sheet_title">System Services Suspension</string>
-    <string name="services_sheet_desc">Pick which Google background services to pause while gaming.</string>
+    <string name="services_sheet_desc">Pick which Google background services to pause while gaming. Pausing some of them can make your phone lock and ask for your PIN, fingerprint or face.</string>
     <string name="services_aicore_title">Google AICore</string>
     <string name="services_aicore_desc">Pauses on-device AI processing to free up RAM.</string>
     <string name="services_turbo_title">Device Health Services (Turbo)</string>
