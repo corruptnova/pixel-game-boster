@@ -36,6 +36,8 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 PermissionHelper.initShizuku {
                     DNDManager.ensureDndAccessAndRegisterRule(applicationContext)
+                    // Retry restoring leftovers from an interrupted session once Shizuku is reachable.
+                    GameModeManager.init(applicationContext)
                 }
                 GameModeManager.init(applicationContext)
                 DNDManager.ensureDndAccessAndRegisterRule(applicationContext)
