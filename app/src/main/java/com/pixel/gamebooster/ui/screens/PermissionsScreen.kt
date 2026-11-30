@@ -166,7 +166,7 @@ fun PermissionsScreen(
                 },
                 onActionClick = {
                     if (isShizukuAvailable) {
-                        PermissionHelper.requestShizukuPermission()
+                        PermissionHelper.requestShizukuPermission(context)
                     } else {
                         PermissionHelper.launchShizuku(context)
                     }

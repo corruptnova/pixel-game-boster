@@ -12,11 +12,15 @@ import android.os.Build
 import android.os.Process
 import android.provider.Settings
 import android.text.TextUtils
+import android.util.Log
+import android.widget.Toast
 import androidx.core.content.ContextCompat
+import com.pixel.gamebooster.R
 import com.pixel.gamebooster.services.GameBoosterAccessibilityService
 import rikka.shizuku.Shizuku
 
 object PermissionHelper {
+    private const val TAG = "PixelGameBooster:Perms"
     const val SHIZUKU_REQUEST_CODE = 1001
     const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
     const val SHIZUKU_URL = "https://shizuku.rikka.app"
@@ -52,9 +56,23 @@ object PermissionHelper {
         }
     }
 
-    fun requestShizukuPermission() {
-        if (ShellUtils.isShizukuAvailable()) {
-            runCatching { Shizuku.requestPermission(SHIZUKU_REQUEST_CODE) }
+    /**
+     * Asks Shizuku to grant this app access. If the Shizuku server rejects the call (for
+     * example "Not an attached client"), the reason is shown instead of the button silently
+     * doing nothing.
+     */
+    fun requestShizukuPermission(context: Context) {
+        if (!ShellUtils.isShizukuAvailable()) return
+        try {
+            Shizuku.requestPermission(SHIZUKU_REQUEST_CODE)
+        } catch (e: Exception) {
+            Log.w(TAG, "Shizuku permission request failed", e)
+            val reason = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
+            Toast.makeText(
+                context,
+                context.getString(R.string.perm_shizuku_request_failed, reason),
+                Toast.LENGTH_LONG,
+            ).show()
         }
     }
 

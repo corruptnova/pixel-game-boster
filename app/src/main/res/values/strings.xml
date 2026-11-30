@@ -57,6 +57,7 @@
     <string name="perm_shizuku_title">Shizuku / Root ADB</string>
     <string name="perm_shizuku_desc">Needed to lock 120Hz, freeze apps, and clear RAM.</string>
     <string name="perm_action_grant">Grant Permission</string>
+    <string name="perm_shizuku_request_failed">Shizuku rejected the request: %1$s</string>
     <string name="perm_action_launch_shizuku">Launch Shizuku</string>
     <string name="perm_action_pairing_guide">Pairing Guide</string>
     <string name="perm_shizuku_not_running">Shizuku isn\'t running. Open Shizuku to start it, or view the Pairing Guide.</string>
