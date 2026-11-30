@@ -147,7 +147,7 @@ fun SettingsSheet(
             icon = Icons.Rounded.Terminal,
             onFix = {
                 if (ShellUtils.isShizukuAvailable()) {
-                    PermissionHelper.requestShizukuPermission()
+                    PermissionHelper.requestShizukuPermission(context)
                 } else {
                     showPairingDialog = true
                 }

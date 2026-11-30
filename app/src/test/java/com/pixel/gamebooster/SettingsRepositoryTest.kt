@@ -26,6 +26,22 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun settingsIntelligenceIsNeverSelectedForSuspension() {
+        val settingsIntelligence = "com.google.android.settings.intelligence"
+        val aicore = "com.google.android.aicore"
+        assertFalse(repository.suspendedServices.value.contains(settingsIntelligence))
+        assertEquals(6, repository.suspendedServices.value.size)
+
+        // A selection saved by an older version is cleaned on load...
+        fakePrefs.edit().putStringSet(SettingsRepository.KEY_SUSPENDED_SERVICES, setOf(settingsIntelligence, aicore)).commit()
+        assertEquals(setOf(aicore), SettingsRepository(fakePrefs).suspendedServices.value)
+
+        // ...and can't be saved again.
+        repository.setSuspendedServices(setOf(settingsIntelligence, aicore))
+        assertEquals(setOf(aicore), repository.suspendedServices.value)
+    }
+
+    @Test
     fun setCompletedOnboardingUpdatesStateFlowAndPreferences() {
         repository.setCompletedOnboarding(true)
 

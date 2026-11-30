@@ -57,6 +57,7 @@
     <string name="perm_shizuku_title">Shizuku / Root ADB</string>
     <string name="perm_shizuku_desc">Needed to lock 120Hz, freeze apps, and clear RAM.</string>
     <string name="perm_action_grant">Grant Permission</string>
+    <string name="perm_shizuku_request_failed">Shizuku rejected the request: %1$s</string>
     <string name="perm_action_launch_shizuku">Launch Shizuku</string>
     <string name="perm_action_pairing_guide">Pairing Guide</string>
     <string name="perm_shizuku_not_running">Shizuku isn\'t running. Open Shizuku to start it, or view the Pairing Guide.</string>
@@ -201,8 +202,6 @@
     <string name="services_aicore_desc">Pauses on-device AI processing to free up RAM.</string>
     <string name="services_turbo_title">Device Health Services (Turbo)</string>
     <string name="services_turbo_desc">Pauses background battery tracking and usage stats.</string>
-    <string name="services_intelligence_title">Settings Intelligence</string>
-    <string name="services_intelligence_desc">Pauses background settings suggestions and search indexing.</string>
     <string name="services_scone_title">Adaptive Connectivity (Scone)</string>
     <string name="services_scone_desc">Pauses adaptive network checks to prevent Wi-Fi ping spikes.</string>
     <string name="services_carrier_wifi_title">Carrier Wi-Fi</string>

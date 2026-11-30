@@ -24,7 +24,6 @@ import com.pixel.gamebooster.overlay.model.OverlayTileType
 import com.pixel.gamebooster.overlay.model.OverlayUiState
 import com.pixel.gamebooster.overlay.model.TelemetryMetric
 import com.pixel.gamebooster.utils.GameModeManager
-import com.pixel.gamebooster.utils.RefreshRateUtils
 import com.pixel.gamebooster.utils.ShellUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -466,12 +465,7 @@ class OverlayViewModel(
         val targetLock = !_uiState.value.lockRefreshRate
         _uiState.update { it.copy(lockRefreshRate = targetLock) }
         scope.launch(Dispatchers.IO) {
-            if (targetLock) {
-                RefreshRateUtils.applyFixedRefreshRate(context, 120f)
-                RefreshRateUtils.lockPreferredDisplayMode(context, 120)
-            } else {
-                RefreshRateUtils.resetPreferredDisplayMode(context)
-            }
+            GameModeManager.setRefreshRateLockLive(context, targetLock)
             updatePersistedProfile { it.copy(lockRefreshRate = targetLock) }
         }
     }
@@ -491,6 +485,7 @@ class OverlayViewModel(
 
         brightnessWriteJob?.cancel()
         brightnessWriteJob = scope.launch(Dispatchers.IO) {
+            GameModeManager.recordBrightnessModeBeforeOverride(context)
             if (canWrite) {
                 runCatching {
                     Settings.System.putInt(
@@ -543,8 +538,7 @@ class OverlayViewModel(
         val targetLock = !_uiState.value.quickTapLocked
         _uiState.update { it.copy(quickTapLocked = targetLock) }
         scope.launch(Dispatchers.IO) {
-            val cmd = if (targetLock) "settings put secure columbus_enabled 0" else "settings put secure columbus_enabled 1"
-            ShellUtils.runCommand(context, cmd)
+            GameModeManager.setQuickTapLockLive(context, targetLock)
             updatePersistedProfile { it.copy(disableQuickTap = targetLock) }
         }
     }
@@ -553,8 +547,7 @@ class OverlayViewModel(
         val targetLock = !_uiState.value.autoBrightnessLocked
         _uiState.update { it.copy(autoBrightnessLocked = targetLock) }
         scope.launch(Dispatchers.IO) {
-            val cmd = if (targetLock) "settings put system screen_brightness_mode 0" else "settings put system screen_brightness_mode 1"
-            ShellUtils.runCommand(context, cmd)
+            GameModeManager.setAutoBrightnessLockLive(context, targetLock)
             updatePersistedProfile { it.copy(disableAutoBrightness = targetLock) }
         }
     }

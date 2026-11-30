@@ -73,6 +73,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.asset.outputs.tag }}
+          # Create a new tag on the commit that was built, not the default branch.
+          target_commitish: ${{ github.sha }}
           name: ${{ steps.asset.outputs.tag }}
           body_path: release_notes.md
           files: ${{ steps.asset.outputs.file }}
