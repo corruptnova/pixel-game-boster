@@ -3,10 +3,12 @@ package com.pixel.gamebooster.utils
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.pixel.gamebooster.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuRemoteProcess
 import java.io.InputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -36,6 +38,7 @@ object ShellUtils : PrivilegedShell {
     private const val TAG = "PixelGameBooster:Shell"
     const val COMMAND_TIMEOUT_SECONDS = 10L
     private const val STREAM_DRAIN_GRACE_SECONDS = 2L
+    private const val EXIT_POLL_INTERVAL_MS = 25L
 
     private val commandExecutor = Executors.newSingleThreadExecutor { r -> Thread(r, "gamebooster-shell") }
 
@@ -87,7 +90,7 @@ object ShellUtils : PrivilegedShell {
         return try {
             val stdout = drain(process.inputStream)
             val stderr = drain(process.errorStream)
-            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+            if (!waitForExit(process, timeoutSeconds)) {
                 Log.e(TAG, "Shizuku command timed out after ${timeoutSeconds}s: $command")
                 return null
             }
@@ -102,6 +105,37 @@ object ShellUtils : PrivilegedShell {
         } finally {
             // Also closes the streams, which unblocks drain threads after a timeout.
             process.destroy()
+        }
+    }
+
+    /**
+     * Waits up to [timeoutSeconds] for [process] to exit; returns false on timeout.
+     *
+     * Never use Process.waitFor(long, TimeUnit) for a Shizuku process: ShizukuRemoteProcess
+     * doesn't override it, and the JDK default polls exitValue() expecting an
+     * IllegalThreadStateException while the process runs. Over binder that exception arrives as
+     * a plain IllegalArgumentException, so the default throws instead of waiting.
+     */
+    @VisibleForTesting
+    internal fun waitForExit(process: Process, timeoutSeconds: Long): Boolean {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
+        if (process is ShizukuRemoteProcess) {
+            try {
+                if (process.waitForTimeout(timeoutSeconds, TimeUnit.SECONDS)) return true
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "waitForTimeout failed; polling for exit instead", e)
+            }
+        }
+        // Fallback, and a final check if the server reported a timeout early.
+        while (true) {
+            try {
+                process.exitValue()
+                return true
+            } catch (_: IllegalArgumentException) {
+                // Still running. Covers IllegalThreadStateException (a subclass) and its binder form.
+            }
+            if (System.nanoTime() >= deadline) return false
+            Thread.sleep(EXIT_POLL_INTERVAL_MS)
         }
     }
 
