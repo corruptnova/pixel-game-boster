@@ -144,6 +144,8 @@ object GameModeManager {
         val key: String,
         val suspendCmd: String,
         val restoreCmd: String,
+        /** False for services that are only ever restored (left disabled by older versions). */
+        val canSuspend: Boolean = true,
     )
 
     private val systemServiceRules = listOf(
@@ -157,10 +159,13 @@ object GameModeManager {
             suspendCmd = "pm disable-user --user 0 com.google.android.apps.turbo && pm disable-user --user 0 com.google.android.turboadapter",
             restoreCmd = "pm enable com.google.android.apps.turbo && pm enable com.google.android.turboadapter",
         ),
+        // Never disabled any more: doing so made Pixels lock and ask for PIN/biometrics as soon
+        // as Game Mode started. Kept so a copy left disabled by an older version is re-enabled.
         SystemServiceRule(
             key = "com.google.android.settings.intelligence",
             suspendCmd = "pm disable-user --user 0 com.google.android.settings.intelligence",
             restoreCmd = "pm enable com.google.android.settings.intelligence",
+            canSuspend = false,
         ),
         SystemServiceRule(
             key = "com.google.android.apps.scone",
@@ -186,7 +191,7 @@ object GameModeManager {
 
     private fun buildSystemServiceCommands(services: Set<String>, suspend: Boolean): List<String> =
         systemServiceRules.mapNotNull { rule ->
-            if (services.contains(rule.key)) {
+            if (services.contains(rule.key) && (!suspend || rule.canSuspend)) {
                 if (suspend) rule.suspendCmd else rule.restoreCmd
             } else {
                 null
@@ -617,8 +622,11 @@ object GameModeManager {
         }
     }
 
-    /** Makes the set of system services Game Mode has disabled exactly [wanted]. */
-    private fun syncSuspendedServices(context: Context, wanted: Set<String>) {
+    private val suspendableServices = systemServiceRules.filter { it.canSuspend }.map { it.key }.toSet()
+
+    /** Makes the set of system services Game Mode has disabled exactly [requested] (suspendable ones only). */
+    private fun syncSuspendedServices(context: Context, requested: Set<String>) {
+        val wanted = requested intersect suspendableServices
         val journal = journal(context)
         val suspended = journal.packages(JournalPackageSet.SUSPENDED_SERVICES)
         val toRelease = suspended - wanted

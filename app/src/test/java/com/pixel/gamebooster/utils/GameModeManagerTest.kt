@@ -336,6 +336,39 @@ class GameModeManagerTest {
     }
 
     @Test
+    fun settingsIntelligenceIsNeverDisabled() {
+        GameModeManager.setAppSuspensionLive(
+            context,
+            gameA,
+            apps = emptySet(),
+            services = setOf("com.google.android.settings.intelligence", "com.google.android.aicore"),
+            suspended = true,
+        )
+        scheduler.advanceUntilIdle()
+
+        assertEquals(1, shell.commandsStartingWith("pm disable-user --user 0 com.google.android.aicore").size)
+        assertTrue(shell.commands.none { it.contains("disable-user --user 0 com.google.android.settings.intelligence") })
+        assertEquals(
+            setOf("com.google.android.aicore"),
+            GameModeManager.journal(context).packages(JournalPackageSet.SUSPENDED_SERVICES),
+        )
+    }
+
+    @Test
+    fun settingsIntelligenceLeftDisabledByAnOlderSessionIsReenabled() {
+        GameModeManager.journal(context).addPackages(
+            JournalPackageSet.SUSPENDED_SERVICES,
+            listOf("com.google.android.settings.intelligence"),
+        )
+
+        GameModeManager.init(context)
+        scheduler.advanceUntilIdle()
+
+        assertEquals(1, shell.commandsStartingWith("pm enable com.google.android.settings.intelligence").size)
+        assertTrue(GameModeManager.journal(context).isEmpty())
+    }
+
+    @Test
     fun overlayToggleRestoresQuickTapToItsOriginalValue() {
         shell.settings["secure/columbus_enabled"] = "1"
         enter(gameA)

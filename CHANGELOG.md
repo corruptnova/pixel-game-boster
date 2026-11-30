@@ -10,7 +10,7 @@
 - Fixed: apps suspended for one game staying suspended after switching straight to another game.
 - The refresh-rate lock now uses the panel's highest supported rate instead of always asking for 120 Hz.
 - Shell commands now time out properly, so one stuck command can no longer block every later change.
-- Google background services are no longer paused by default. Pausing them could make the phone lock and ask for your PIN, fingerprint or face when Game Mode started. They can still be picked in App Freezer → Google Background Services.
+- Settings Intelligence is no longer disabled while gaming. Disabling it made the phone lock and ask for your PIN, fingerprint or face as soon as Game Mode started. If an earlier version left it disabled, it is switched back on.
 - The Shizuku "Grant Permission" button now shows Shizuku's error instead of silently doing nothing.
 
 ## [v1.0.0]

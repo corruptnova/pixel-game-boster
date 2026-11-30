@@ -76,10 +76,21 @@ class SettingsRepository(
         const val KEY_SUSPENDED_APPS = "suspended_user_packages"
         const val KEY_SUSPENDED_SERVICES = "suspended_system_services"
 
-        // Google system services paused while gaming unless the user picks them. None by default:
-        // pausing them made a Pixel lock and ask for PIN/biometrics as soon as Game Mode started.
-        // The selectable list lives in SYSTEM_SERVICES_DEFINITIONS (SystemServicesSheet).
-        val DEFAULT_SERVICES: Set<String> = emptySet()
+        // Default system services to suspend. The selectable list lives in
+        // SYSTEM_SERVICES_DEFINITIONS (SystemServicesSheet).
+        val DEFAULT_SERVICES = setOf(
+            "com.google.android.aicore",
+            "com.google.android.apps.turbo",
+            "com.google.android.apps.scone",
+            "com.google.android.apps.carrier.carrierwifi",
+            "com.google.android.projection.gearhead",
+            "com.google.android.as",
+        )
+
+        // Services that must never be suspended again, dropped from saved selections.
+        // Settings Intelligence: disabling it made Pixels lock and ask for PIN/biometrics as
+        // soon as Game Mode started.
+        val RETIRED_SERVICES = setOf("com.google.android.settings.intelligence")
 
         @Volatile
         private var INSTANCE: SettingsRepository? = null
@@ -139,7 +150,10 @@ class SettingsRepository(
 
     val gameApps = MutableStateFlow(prefs.getStringSet(KEY_GAMES, emptySet())?.toSet() ?: emptySet())
     val suspendedApps = MutableStateFlow(prefs.getStringSet(KEY_SUSPENDED_APPS, emptySet())?.toSet() ?: emptySet())
-    val suspendedServices = MutableStateFlow(prefs.getStringSet(KEY_SUSPENDED_SERVICES, DEFAULT_SERVICES)?.toSet() ?: DEFAULT_SERVICES)
+    val suspendedServices = MutableStateFlow(readSuspendedServices())
+
+    private fun readSuspendedServices(): Set<String> =
+        (prefs.getStringSet(KEY_SUSPENDED_SERVICES, DEFAULT_SERVICES)?.toSet() ?: DEFAULT_SERVICES) - RETIRED_SERVICES
 
     // Strong reference retention against WeakHashMap garbage collection in SharedPreferencesImpl
     private val preferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -189,7 +203,7 @@ class SettingsRepository(
                 prefs.getInt(KEY_OVERLAY_DOUBLE_TAP_DELAY_MS, DEFAULT_DOUBLE_TAP_DELAY_MS).coerceIn(100, 500)
             KEY_GAMES -> gameApps.value = prefs.getStringSet(KEY_GAMES, emptySet())?.toSet() ?: emptySet()
             KEY_SUSPENDED_APPS -> suspendedApps.value = prefs.getStringSet(KEY_SUSPENDED_APPS, emptySet())?.toSet() ?: emptySet()
-            KEY_SUSPENDED_SERVICES -> suspendedServices.value = prefs.getStringSet(KEY_SUSPENDED_SERVICES, DEFAULT_SERVICES)?.toSet() ?: DEFAULT_SERVICES
+            KEY_SUSPENDED_SERVICES -> suspendedServices.value = readSuspendedServices()
         }
     }
 
@@ -343,8 +357,9 @@ class SettingsRepository(
     }
 
     fun setSuspendedServices(services: Set<String>) {
-        prefs.edit().putStringSet(KEY_SUSPENDED_SERVICES, services).apply()
-        suspendedServices.value = services
+        val allowed = services - RETIRED_SERVICES
+        prefs.edit().putStringSet(KEY_SUSPENDED_SERVICES, allowed).apply()
+        suspendedServices.value = allowed
     }
 
     fun toggleSuspendedService(service: String) {

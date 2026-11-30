@@ -47,12 +47,6 @@ val SYSTEM_SERVICES_DEFINITIONS = listOf(
         command = "pm disable-user --user 0 com.google.android.apps.turbo",
     ),
     SystemServiceDef(
-        id = "com.google.android.settings.intelligence",
-        titleRes = R.string.services_intelligence_title,
-        descriptionRes = R.string.services_intelligence_desc,
-        command = "pm disable-user --user 0 com.google.android.settings.intelligence",
-    ),
-    SystemServiceDef(
         id = "com.google.android.apps.scone",
         titleRes = R.string.services_scone_title,
         descriptionRes = R.string.services_scone_desc,
